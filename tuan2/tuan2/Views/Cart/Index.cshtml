@@ -1,0 +1,131 @@
+@model IEnumerable<tuan2.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Giỏ Hàng";
+}
+
+<div class="container my-5">
+    <h2 class="mb-4 fw-bold"><i class="bi bi-cart3 me-2 text-primary"></i>Giỏ Hàng Của Bạn</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            <!-- Danh sách sản phẩm trong giỏ hàng -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 100px;">Hình ảnh</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Giá bán</th>
+                                    <th style="width: 150px;">Số lượng</th>
+                                    <th>Tổng cộng</th>
+                                    <th style="width: 80px;" class="text-center">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                            {
+                                                <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="rounded border object-fit-cover" style="width: 70px; height: 70px;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted" style="width: 70px; height: 70px; font-size: 11px;">
+                                                    No Image
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <h6 class="mb-0 fw-bold text-dark">@item.Product.Name</h6>
+                                            <small class="text-muted">Mã SP: #@item.Product.Id</small>
+                                        </td>
+                                        <td class="fw-semibold">@item.Product.Price.ToString("#,##0") đ</td>
+                                        <td>
+                                            <form asp-action="UpdateQuantity" method="post" class="d-flex align-items-center">
+                                                <input type="hidden" name="id" value="@item.Product.Id" />
+                                                <div class="input-group input-group-sm" style="max-width: 110px;">
+                                                    <button type="button" class="btn btn-outline-secondary px-2" onclick="changeQty(this, -1)">-</button>
+                                                    <input type="number" name="quantity" value="@item.Quantity" class="form-control text-center px-1" min="1" onchange="this.form.submit()" readonly />
+                                                    <button type="button" class="btn btn-outline-secondary px-2" onclick="changeQty(this, 1)">+</button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="fw-bold text-primary">@((item.Product.Price * item.Quantity).ToString("#,##0")) đ</td>
+                                        <td class="text-center">
+                                            <a asp-action="RemoveFromCart" asp-route-id="@item.Product.Id" class="btn btn-sm btn-outline-danger rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="Xóa khỏi giỏ hàng">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                                                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                                                </svg>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left me-2" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                        </svg>Tiếp tục mua hàng
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tổng kết đơn hàng -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3 p-4 bg-light">
+                    <h5 class="fw-bold mb-4 border-bottom pb-2">Tóm tắt đơn hàng</h5>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Tạm tính</span>
+                        <span class="fw-semibold">@ViewBag.Total.ToString("#,##0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Phí vận chuyển</span>
+                        <span class="text-success fw-semibold">Miễn phí</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Tổng tiền</span>
+                        <span class="fs-4 fw-bold text-danger">@ViewBag.Total.ToString("#,##0") đ</span>
+                    </div>
+                    <a asp-action="Checkout" class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm py-2 fw-bold">
+                        Tiến hành thanh toán
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 bg-light rounded-3 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="currentColor" class="bi bi-cart-x text-muted mb-4" viewBox="0 0 16 16">
+                <path d="M7.354 5.646a.5.5 0 1 0-.708.708L7.793 7.5 6.646 8.646a.5.5 0 1 0 .708.708L8.5 8.207l1.146 1.147a.5.5 0 0 0 .708-.708L9.207 7.5l1.147-1.146a.5.5 0 0 0-.708-.708L8.5 6.793z"/>
+                <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1zm3.915 10L3.102 4h10.796l-1.313 7zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0m7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+            </svg>
+            <h4 class="text-dark fw-bold">Giỏ hàng của bạn đang trống</h4>
+            <p class="text-muted mb-4">Hãy chọn thêm sản phẩm vào giỏ hàng trước khi thanh toán.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary rounded-pill px-4 btn-lg">Mua sắm ngay</a>
+        </div>
+    }
+</div>
+
+<script>
+    function changeQty(btn, amount) {
+        var input = btn.parentNode.querySelector('input[type=number]');
+        var currentValue = parseInt(input.value);
+        var newValue = currentValue + amount;
+        if (newValue >= 1) {
+            input.value = newValue;
+            btn.form.submit();
+        }
+    }
+</script>
