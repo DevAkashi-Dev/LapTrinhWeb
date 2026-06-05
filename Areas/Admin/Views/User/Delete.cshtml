@@ -1,0 +1,50 @@
+@model WebsiteBanHang.Areas.Admin.Controllers.UserRolesViewModel
+
+@{
+    ViewData["Title"] = "Xóa người dùng - Admin";
+}
+
+<div class="py-6 max-w-xl mx-auto">
+    <div class="mb-6">
+        <a asp-action="Index" class="inline-flex items-center gap-2 text-sm text-indigo-400 hover:text-indigo-300 transition-colors">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="glass-card rounded-2xl p-8 border border-white/10 text-center">
+        <div class="h-16 w-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-4 text-red-400">
+            <span class="material-symbols-outlined text-4xl">warning</span>
+        </div>
+
+        <h1 class="text-2xl font-bold text-white mb-2">Bạn có chắc chắn muốn xóa tài khoản này?</h1>
+        <p class="text-on-surface-variant text-sm mb-6">
+            Hành động này không thể hoàn tác. Người dùng <strong>@Model.FullName</strong> (@Model.Email) sẽ bị xóa vĩnh viễn khỏi cơ sở dữ liệu.
+        </p>
+
+        <div class="bg-white/5 rounded-xl border border-white/5 p-4 text-left text-sm space-y-2 mb-6">
+            <div class="flex justify-between">
+                <span class="text-on-surface-variant">Họ tên:</span>
+                <span class="text-white font-medium">@Model.FullName</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-on-surface-variant">Email:</span>
+                <span class="text-white font-medium">@Model.Email</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-on-surface-variant">Vai trò:</span>
+                <span class="text-indigo-300 font-semibold">@string.Join(", ", Model.Roles)</span>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="flex gap-4">
+            <input type="hidden" asp-for="UserId" />
+            <button type="submit" class="flex-grow py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition-all">
+                Đồng ý xóa
+            </button>
+            <a asp-action="Index" class="px-6 py-3 rounded-xl bg-white/5 border border-white/10 text-on-surface hover:text-white hover:bg-white/10 transition-all text-center">
+                Hủy bỏ
+            </a>
+        </form>
+    </div>
+</div>

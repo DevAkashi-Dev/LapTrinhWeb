@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Identity
+@using WebsiteBanHang.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="flex items-center gap-4">
+@if (SignInManager.IsSignedIn(User))
+{
+    <a id="manage" class="text-on-surface-variant hover:text-on-surface text-sm font-medium transition-colors" asp-area="Identity" asp-page="/Account/Manage/Index" title="Quản lý tài khoản">
+        Hi, @(UserManager.GetUserAsync(User).Result?.FullName ?? UserManager.GetUserName(User))!
+    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <span class="text-[10px] uppercase font-bold tracking-wider bg-red-600/30 text-red-300 border border-red-500/30 px-2 py-0.5 rounded-full">Admin</span>
+    }
+    <form id="logoutForm" class="inline" method="post" action="/Identity/Account/Logout?returnUrl=%2F">
+        @Html.AntiForgeryToken()
+        <button id="logout" type="submit" class="text-on-surface-variant hover:text-red-400 text-sm font-medium transition-colors bg-transparent border-0 p-0 cursor-pointer">Đăng xuất</button>
+    </form>
+}
+else
+{
+    <a class="text-on-surface-variant hover:text-on-surface text-sm font-medium transition-colors" id="register" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
+    <a class="text-white bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm font-medium transition-all" id="login" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
+}
+</div>

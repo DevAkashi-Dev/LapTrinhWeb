@@ -1,0 +1,130 @@
+@model WebsiteBanHang.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng - Admin";
+}
+
+<div class="py-6">
+    <div class="mb-6 flex justify-between items-center">
+        <a asp-action="Index" class="inline-flex items-center gap-2 text-sm text-indigo-400 hover:text-indigo-300 transition-colors">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            Quay lại danh sách đơn hàng
+        </a>
+        <span class="text-sm text-on-surface-variant font-medium">Đơn hàng #@Model.Id</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Main details -->
+        <div class="lg:col-span-8 space-y-6">
+            <!-- Order Products -->
+            <div class="glass-card rounded-2xl p-6 border border-white/10">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2 border-b border-white/5 pb-3">
+                    <span class="material-symbols-outlined text-indigo-400">shopping_cart</span>
+                    Sản phẩm đã đặt
+                </h2>
+
+                <div class="divide-y divide-white/5 space-y-4">
+                    @foreach (var item in Model.OrderDetails)
+                    {
+                        <div class="flex items-center justify-between py-3 first:pt-0">
+                            <div class="flex items-center gap-4">
+                                @if (item.Product != null && !string.IsNullOrEmpty(item.Product.ImageUrl))
+                                {
+                                    <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="w-16 h-16 rounded-xl object-cover bg-white/5 border border-white/10" />
+                                }
+                                else
+                                {
+                                    <div class="w-16 h-16 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xs text-on-surface-variant">No Image</div>
+                                }
+                                <div>
+                                    <h4 class="font-semibold text-white text-base">@(item.Product?.Name ?? "Sản phẩm đã bị xóa")</h4>
+                                    <p class="text-xs text-on-surface-variant">Số lượng: @item.Quantity &times; @item.Price.ToString("N0") ₫</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-white text-base">@((item.Price * item.Quantity).ToString("N0")) ₫</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="border-t border-white/10 pt-4 flex justify-between items-center text-white font-bold text-lg">
+                    <span>Tổng tiền thanh toán:</span>
+                    <span class="text-indigo-300">@Model.TotalPrice.ToString("N0") ₫</span>
+                </div>
+            </div>
+
+            <!-- Shipping information -->
+            <div class="glass-card rounded-2xl p-6 border border-white/10">
+                <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2 border-b border-white/5 pb-3">
+                    <span class="material-symbols-outlined text-indigo-400">local_shipping</span>
+                    Thông tin người nhận
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                    <div class="space-y-3">
+                        <div>
+                            <span class="text-on-surface-variant block mb-1">Họ tên người nhận:</span>
+                            <span class="text-white font-semibold text-base">@Model.ShippingName</span>
+                        </div>
+                        <div>
+                            <span class="text-on-surface-variant block mb-1">Số điện thoại:</span>
+                            <span class="text-white font-medium">@Model.ShippingPhone</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-on-surface-variant block mb-1">Địa chỉ giao hàng:</span>
+                        <span class="text-white font-medium leading-relaxed block bg-white/5 border border-white/5 p-3 rounded-xl">@Model.ShippingAddress</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions -->
+        <div class="lg:col-span-4">
+            <div class="glass-card rounded-2xl p-6 border border-white/10 sticky top-24 space-y-6">
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-3">Thông tin chung</h3>
+                    <div class="space-y-3 text-sm border-b border-white/5 pb-4 mb-4">
+                        <div class="flex justify-between">
+                            <span class="text-on-surface-variant">Ngày đặt:</span>
+                            <span class="text-white font-medium">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-on-surface-variant">Trạng thái hiện tại:</span>
+                            @{
+                                var statusClass = Model.Status switch
+                                {
+                                    "Pending" => "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+                                    "Processing" => "bg-blue-500/20 text-blue-300 border-blue-500/30",
+                                    "Shipped" => "bg-green-500/20 text-green-300 border-green-500/30",
+                                    "Cancelled" => "bg-red-500/20 text-red-300 border-red-500/30",
+                                    _ => "bg-white/10 text-white border-white/10"
+                                };
+                            }
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border @statusClass">
+                                @Model.Status
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Update Status Form -->
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-3">Cập nhật trạng thái</h3>
+                    <form asp-action="UpdateStatus" method="post" class="space-y-4">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div>
+                            <select name="status" class="w-full bg-[#0b1326] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500">
+                                <!option value="Pending" @(Model.Status == "Pending" ? "selected" : "")>Chờ xử lý (Pending)</!option>
+                                <!option value="Processing" @(Model.Status == "Processing" ? "selected" : "")>Đang đóng gói (Processing)</!option>
+                                <!option value="Shipped" @(Model.Status == "Shipped" ? "selected" : "")>Đã vận chuyển (Shipped)</!option>
+                                <!option value="Cancelled" @(Model.Status == "Cancelled" ? "selected" : "")>Hủy đơn hàng (Cancelled)</!option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full glass-button py-3 rounded-xl text-white font-semibold transition-all">
+                            Xác nhận cập nhật
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

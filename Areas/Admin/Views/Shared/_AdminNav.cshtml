@@ -1,0 +1,26 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="flex flex-wrap items-center gap-2 border-b border-white/5 pb-6 mb-8">
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" 
+       class="px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-2 @(controller == "Dashboard" ? "bg-red-600 text-white shadow-lg shadow-red-600/30" : "text-on-surface-variant hover:text-white hover:bg-white/5")">
+        <span class="material-symbols-outlined text-lg">analytics</span>
+        Doanh thu & Thống kê
+    </a>
+    <a asp-area="Admin" asp-controller="Product" asp-action="Index" 
+       class="px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-2 @(controller == "Product" ? "bg-red-600 text-white shadow-lg shadow-red-600/30" : "text-on-surface-variant hover:text-white hover:bg-white/5")">
+        <span class="material-symbols-outlined text-lg">inventory_2</span>
+        Quản lý Sản phẩm
+    </a>
+    <a asp-area="Admin" asp-controller="User" asp-action="Index" 
+       class="px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-2 @(controller == "User" ? "bg-red-600 text-white shadow-lg shadow-red-600/30" : "text-on-surface-variant hover:text-white hover:bg-white/5")">
+        <span class="material-symbols-outlined text-lg">group</span>
+        Quản lý Người dùng
+    </a>
+    <a asp-area="Admin" asp-controller="Order" asp-action="Index" 
+       class="px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-2 @(controller == "Order" ? "bg-red-600 text-white shadow-lg shadow-red-600/30" : "text-on-surface-variant hover:text-white hover:bg-white/5")">
+        <span class="material-symbols-outlined text-lg">shopping_cart</span>
+        Quản lý Đơn hàng
+    </a>
+</div>

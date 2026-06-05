@@ -1,0 +1,53 @@
+@model WebsiteBanHang.Models.Order
+
+@{
+    ViewData["Title"] = "Đặt hàng thành công - TTN Market";
+}
+
+<div class="py-12 flex flex-col items-center justify-center max-w-2xl mx-auto text-center">
+    <div class="h-20 w-20 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center mb-6 text-green-400">
+        <span class="material-symbols-outlined text-5xl">task_alt</span>
+    </div>
+
+    <h1 class="text-4xl font-extrabold text-white mb-3 tracking-tight">Đặt hàng thành công!</h1>
+    <p class="text-on-surface-variant text-base mb-8">
+        Cảm ơn quý khách đã mua sắm tại <strong>TTN Market</strong>. Đơn hàng của bạn đã được tiếp nhận và đang được xử lý.
+    </p>
+
+    <!-- Receipt Details -->
+    <div class="glass-card rounded-2xl border border-white/10 p-6 w-full text-left mb-8 space-y-4">
+        <h3 class="text-lg font-bold text-white border-b border-white/10 pb-3">Chi tiết hóa đơn</h3>
+        
+        <div class="grid grid-cols-2 gap-y-2 text-sm">
+            <span class="text-on-surface-variant">Mã đơn hàng:</span>
+            <span class="text-white font-semibold text-right">#@Model.Id</span>
+
+            <span class="text-on-surface-variant">Ngày đặt hàng:</span>
+            <span class="text-white font-medium text-right">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+
+            <span class="text-on-surface-variant">Người nhận:</span>
+            <span class="text-white font-medium text-right">@Model.ShippingName</span>
+
+            <span class="text-on-surface-variant">Số điện thoại:</span>
+            <span class="text-white font-medium text-right">@Model.ShippingPhone</span>
+
+            <span class="text-on-surface-variant">Địa chỉ giao hàng:</span>
+            <span class="text-white font-medium text-right">@Model.ShippingAddress</span>
+
+            <span class="text-on-surface-variant">Trạng thái:</span>
+            <span class="text-indigo-400 font-semibold text-right">@Model.Status</span>
+        </div>
+
+        <div class="border-t border-white/10 pt-4 flex justify-between items-center">
+            <span class="text-base font-bold text-white">Tổng tiền:</span>
+            <span class="text-xl font-bold text-indigo-300">@Model.TotalPrice.ToString("N0") ₫</span>
+        </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+        <a asp-controller="Product" asp-action="Index" class="glass-button px-8 py-3.5 rounded-xl text-white font-medium transition-all inline-flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">shopping_bag</span>
+            Tiếp tục mua sắm
+        </a>
+    </div>
+</div>

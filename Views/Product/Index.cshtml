@@ -1,0 +1,170 @@
+@model IEnumerable<WebsiteBanHang.Models.Product>
+
+@{
+    ViewData["Title"] = "TTN Market - Thế giới công nghệ cao cấp";
+    // Group products by category or get unique categories for filter display
+    var categories = Model.Select(p => p.Category).Where(c => c != null).DistinctBy(c => c!.Id).ToList();
+}
+
+<!-- Hero banner showcase -->
+<div class="relative rounded-3xl overflow-hidden mb-12 border border-white/10 glass-card">
+    <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/80 to-purple-950/40 z-10"></div>
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"></div>
+
+    <div class="relative z-20 px-8 py-16 sm:px-12 sm:py-20 text-center sm:text-left max-w-2xl">
+        <span class="inline-block bg-indigo-500/10 text-indigo-300 text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-4 border border-indigo-500/25">
+            Sản phẩm chính hãng
+        </span>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-none mb-4">
+            Chào mừng đến với <span class="text-indigo-400">TTN Market</span>
+        </h1>
+        <p class="text-on-surface-variant text-base sm:text-lg mb-8 leading-relaxed">
+            Hệ thống phân phối thiết bị và đồ chơi công nghệ cao cấp hàng đầu. Trải nghiệm dịch vụ chuyên nghiệp, an tâm cùng chính sách hoàn hảo.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center sm:justify-start">
+            <a href="#store-catalog" class="glass-button px-8 py-4 rounded-xl text-white font-semibold transition-all inline-flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">explore</span>
+                Khám phá ngay
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Catalog Container -->
+<div id="store-catalog" class="grid grid-cols-1 lg:grid-cols-12 gap-8 scroll-mt-24">
+    <!-- Sidebar Filters -->
+    <aside class="lg:col-span-3 space-y-6">
+        <div class="glass-card rounded-2xl p-6 border border-white/10 space-y-6">
+            <div>
+                <h3 class="text-white font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-indigo-400">filter_alt</span>
+                    Bộ lọc sản phẩm
+                </h3>
+                <div class="w-full bg-white/10 h-px"></div>
+            </div>
+
+            <!-- Categories -->
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-3">Danh mục</h4>
+                <div class="space-y-2 max-h-[200px] overflow-y-auto pr-2">
+                    <a href="@Url.Action("Index", "Product")" class="flex items-center justify-between text-sm text-indigo-400 font-semibold px-2 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+                        <span>Tất cả</span>
+                        <span class="bg-indigo-500/20 px-2 py-0.5 rounded text-xs text-indigo-300">@Model.Count()</span>
+                    </a>
+                    @foreach (var cat in categories)
+                    {
+                        var count = Model.Count(p => p.CategoryId == cat!.Id);
+                        <button onclick="filterCategory('@cat!.Id')" class="w-full flex items-center justify-between text-sm text-on-surface-variant hover:text-white px-2 py-1.5 rounded-lg hover:bg-white/5 transition-all text-left">
+                            <span>@cat.Name</span>
+                            <span class="bg-white/5 px-2 py-0.5 rounded text-xs text-on-surface-variant">@count</span>
+                        </button>
+                    }
+                </div>
+            </div>
+            
+            <!-- Quick Info -->
+            <div class="bg-white/5 rounded-xl border border-white/5 p-4 text-xs space-y-2 text-on-surface-variant">
+                <p class="font-semibold text-white flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm text-green-400">verified</span>
+                    Cam kết từ TTN Market
+                </p>
+                <p>100% sản phẩm chính hãng có hóa đơn Vat và bảo hành đầy đủ.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Products Showcase Grid -->
+    <main class="lg:col-span-9 space-y-6">
+        <div class="flex items-center justify-between bg-white/5 border border-white/5 rounded-2xl px-6 py-4">
+            <h2 class="text-xl font-bold text-white mb-0 flex items-center gap-2">
+                <span class="material-symbols-outlined text-indigo-400">devices</span>
+                Danh sách thiết bị
+            </h2>
+            <div class="text-sm text-on-surface-variant">
+                Hiển thị <span class="text-white font-semibold">@Model.Count()</span> sản phẩm
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="glass-card rounded-2xl p-12 text-center border border-white/10">
+                <span class="material-symbols-outlined text-5xl text-on-surface-variant/50 mb-3">inventory_2</span>
+                <h4 class="text-lg font-bold text-white mb-1">Chưa có sản phẩm nào</h4>
+                <p class="text-on-surface-variant text-sm mb-0">Cửa hàng đang được cập nhật thêm hàng mới.</p>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                @foreach (var item in Model)
+                {
+                    <div class="product-item-card glass-card rounded-2xl border border-white/10 flex flex-col justify-between overflow-hidden group transition-all duration-300 hover:border-indigo-500/30 hover:shadow-2xl hover:shadow-indigo-500/10" data-category="@item.CategoryId">
+                        <!-- Product Image Area -->
+                        <div class="relative aspect-video w-full overflow-hidden bg-white/5 flex items-center justify-center p-4">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.Name" class="max-h-36 object-contain transition-transform duration-500 group-hover:scale-110" />
+                            }
+                            else
+                            {
+                                <div class="text-xs text-on-surface-variant flex flex-col items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-3xl opacity-50">image</span>
+                                    <span>Chưa có hình ảnh</span>
+                                </div>
+                            }
+                            @if (item.Category != null)
+                            {
+                                <span class="absolute top-4 left-4 bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full">
+                                    @item.Category.Name
+                                </span>
+                            }
+                        </div>
+
+                        <!-- Product Description Details -->
+                        <div class="p-5 flex-grow flex flex-col justify-between">
+                            <div class="mb-4">
+                                <h3 class="text-white font-bold text-lg group-hover:text-indigo-300 transition-colors mb-2 line-clamp-1">
+                                    <a asp-action="Display" asp-route-id="@item.Id">@item.Name</a>
+                                </h3>
+                                <p class="text-on-surface-variant text-xs line-clamp-2 leading-relaxed mb-3">
+                                    @item.Description
+                                </p>
+                                <div class="text-xl font-extrabold text-indigo-300">
+                                    @item.Price.ToString("N0") ₫
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-productId="@item.Id" asp-route-redirectToCart="true" class="w-full glass-button text-xs py-3.5 rounded-xl text-white font-semibold transition-all inline-flex items-center justify-center gap-1 text-center">
+                                    <span class="material-symbols-outlined text-sm">shopping_cart</span>
+                                    Mua ngay
+                                </a>
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-productId="@item.Id" asp-route-redirectToCart="false" class="w-full bg-white/5 border border-white/10 hover:bg-white/10 hover:text-white text-xs py-3.5 rounded-xl text-on-surface font-semibold transition-all inline-flex items-center justify-center gap-1 text-center">
+                                    <span class="material-symbols-outlined text-sm">add_shopping_cart</span>
+                                    Thêm giỏ
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        function filterCategory(catId) {
+            const cards = document.querySelectorAll('.product-item-card');
+            cards.forEach(card => {
+                if (card.dataset.category == catId) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,84 @@
+@model WebsiteBanHang.Models.Product
+
+@{
+    ViewData["Title"] = "Cập nhật sản phẩm";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+        Quay lại danh sách
+    </a>
+</div>
+
+<div class="card p-4 max-width-800 mx-auto">
+    <h2 class="heading-accent mb-4">Cập Nhật Sản Phẩm</h2>
+
+    <form asp-action="Update" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ImageUrl" />
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6 col-12">
+                <label asp-for="Price" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Price" class="form-control" type="number" step="any" />
+                    <span class="input-group-text" style="background-color: #1e293b; border-color: var(--border-color); color: var(--text-muted);">₫</span>
+                </div>
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 col-12 mt-3 mt-md-0">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.Categories"></select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-8 col-12">
+                <label for="image" class="form-label">Chọn hình ảnh mới (nếu muốn thay đổi)</label>
+                <input type="file" name="image" id="image" class="form-control" accept="image/*" />
+                <div class="form-text text-secondary">Để trống nếu muốn giữ nguyên ảnh hiện tại.</div>
+            </div>
+            <div class="col-md-4 col-12 text-center mt-3 mt-md-0">
+                <label class="form-label d-block">Xem trước ảnh</label>
+                <img id="previewImage" src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/default-placeholder.png" : Model.ImageUrl)" 
+                     alt="Preview" class="img-thumbnail rounded" style="max-width: 150px; max-height: 150px; min-height: 100px; object-fit: cover; background-color: #1e293b; border-color: var(--border-color);" />
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-primary px-4">Lưu thay đổi</button>
+            <a asp-action="Index" class="btn btn-secondary px-4">Hủy bỏ</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script type="text/javascript">
+        document.getElementById('image').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('previewImage').setAttribute('src', e.target.result);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}

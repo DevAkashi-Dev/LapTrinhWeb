@@ -1,0 +1,71 @@
+@model IEnumerable<WebsiteBanHang.Models.Product>
+
+@{
+    ViewData["Title"] = "Quản lý sản phẩm - Admin";
+}
+
+<div class="py-6">
+    <partial name="~/Areas/Admin/Views/Shared/_AdminNav.cshtml" />
+
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight">Quản lý sản phẩm</h1>
+            <p class="text-on-surface-variant text-sm mt-1">Thêm, sửa, xóa hoặc quản lý các mặt hàng công nghệ trong hệ thống.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Product" asp-action="Add" class="glass-button px-6 py-3 rounded-xl text-white font-semibold text-sm transition-all inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">add</span>
+            Thêm sản phẩm mới
+        </a>
+    </div>
+
+    <div class="glass-card rounded-2xl border border-white/10 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-white/5">
+                <thead class="bg-white/5">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Hình ảnh</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Tên sản phẩm</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Giá bán</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Danh mục</th>
+                        <th class="px-6 py-4 class-end text-xs font-semibold text-white uppercase tracking-wider text-right pr-6">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5 bg-transparent">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.Name" class="w-12 h-12 rounded-xl object-cover bg-white/5 border border-white/10" />
+                                }
+                                else
+                                {
+                                    <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[10px] text-on-surface-variant">No Image</div>
+                                }
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-white">@item.Name</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-indigo-300 font-bold">@item.Price.ToString("N0") ₫</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-on-surface-variant">
+                                <span class="bg-white/10 text-on-surface border border-white/10 px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                    @(item.Category?.Name ?? "Không xác định")
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium pr-6 space-x-2">
+                                <a asp-area="Admin" asp-controller="Product" asp-action="Display" asp-route-id="@item.Id" class="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 font-semibold transition-colors">
+                                    <span class="material-symbols-outlined text-sm">visibility</span> Xem
+                                </a>
+                                <a asp-area="Admin" asp-controller="Product" asp-action="Update" asp-route-id="@item.Id" class="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300 font-semibold transition-colors">
+                                    <span class="material-symbols-outlined text-sm">edit</span> Sửa
+                                </a>
+                                <a asp-area="Admin" asp-controller="Product" asp-action="Delete" asp-route-id="@item.Id" class="inline-flex items-center gap-1 text-red-400 hover:text-red-300 font-semibold transition-colors">
+                                    <span class="material-symbols-outlined text-sm">delete</span> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

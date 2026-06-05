@@ -1,0 +1,121 @@
+@model IEnumerable<WebsiteBanHang.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn - TTN Market";
+    decimal total = Model.Sum(item => item.Product.Price * item.Quantity);
+}
+
+<div class="py-6">
+    <div class="mb-6">
+        <a asp-controller="Product" asp-action="Index" class="inline-flex items-center gap-2 text-sm text-indigo-400 hover:text-indigo-300 transition-colors">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            Tiếp tục mua sắm
+        </a>
+    </div>
+
+    <h1 class="text-3xl font-bold text-white mb-8">Giỏ hàng của bạn</h1>
+
+    @if (!Model.Any())
+    {
+        <div class="glass-card rounded-2xl p-12 text-center border border-white/10 max-w-lg mx-auto">
+            <span class="material-symbols-outlined text-6xl text-indigo-400/50 mb-4">shopping_cart</span>
+            <h3 class="text-xl font-semibold text-white mb-2">Giỏ hàng của bạn đang trống</h3>
+            <p class="text-on-surface-variant mb-6">Hãy lấp đầy giỏ hàng của bạn bằng những thiết bị công nghệ đỉnh cao.</p>
+            <a asp-controller="Product" asp-action="Index" class="glass-button px-6 py-3 rounded-xl text-white font-semibold inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">shopping_bag</span>
+                Mua sắm ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Cart Items -->
+            <div class="lg:col-span-8 space-y-4">
+                <div class="glass-card rounded-2xl border border-white/10 overflow-hidden">
+                    <div class="divide-y divide-white/5">
+                        @foreach (var item in Model)
+                        {
+                            var subtotal = item.Product.Price * item.Quantity;
+                            <div class="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div class="flex items-center gap-4">
+                                    @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                    {
+                                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="w-16 h-16 rounded-xl object-cover bg-white/5 border border-white/10" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-16 h-16 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xs text-on-surface-variant">No Image</div>
+                                    }
+                                    <div>
+                                        <a asp-controller="Product" asp-action="Display" asp-route-id="@item.Product.Id" class="text-white font-semibold hover:text-indigo-300 transition-colors text-base">
+                                            @item.Product.Name
+                                        </a>
+                                        <p class="text-sm text-indigo-300 font-medium">@item.Product.Price.ToString("N0") ₫</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between w-full sm:w-auto gap-8">
+                                    <!-- Quantity Selector -->
+                                    <form asp-action="UpdateQuantity" method="post" class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-2 py-1">
+                                        <input type="hidden" name="productId" value="@item.Product.Id" />
+                                        <button type="submit" name="quantity" value="@(item.Quantity - 1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface hover:bg-white/10 transition-colors" @(item.Quantity <= 1 ? "disabled" : "")>
+                                            <span class="material-symbols-outlined text-sm">remove</span>
+                                        </button>
+                                        <span class="w-10 text-center font-semibold text-white text-sm">@item.Quantity</span>
+                                        <button type="submit" name="quantity" value="@(item.Quantity + 1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface hover:bg-white/10 transition-colors">
+                                            <span class="material-symbols-outlined text-sm">add</span>
+                                        </button>
+                                    </form>
+
+                                    <!-- Subtotal -->
+                                    <div class="text-right">
+                                        <p class="text-white font-bold text-base">@subtotal.ToString("N0") ₫</p>
+                                        <a asp-action="RemoveFromCart" asp-route-productId="@item.Product.Id" class="text-xs text-red-400 hover:text-red-300 transition-colors flex items-center gap-0.5 justify-end mt-1">
+                                            <span class="material-symbols-outlined text-xs">delete</span>
+                                            Xóa
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <a asp-action="ClearCart" class="text-sm text-red-400 hover:text-red-300 hover:underline transition-colors flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">delete_sweep</span>
+                        Xóa toàn bộ giỏ hàng
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cart Summary Summary -->
+            <div class="lg:col-span-4">
+                <div class="glass-card rounded-2xl p-6 border border-white/10 sticky top-24">
+                    <h3 class="text-lg font-bold text-white mb-6 pb-3 border-b border-white/5">Tóm tắt đơn hàng</h3>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="flex justify-between text-sm text-on-surface-variant">
+                            <span>Tạm tính</span>
+                            <span class="text-white font-semibold">@total.ToString("N0") ₫</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-on-surface-variant">
+                            <span>Phí vận chuyển</span>
+                            <span class="text-green-400 font-semibold">Miễn phí</span>
+                        </div>
+                        <div class="border-t border-white/5 pt-4 flex justify-between items-center text-white font-bold text-lg">
+                            <span>Tổng tiền</span>
+                            <span class="text-indigo-300">@total.ToString("N0") ₫</span>
+                        </div>
+                    </div>
+
+                    <a asp-action="Checkout" class="w-full glass-button py-4 rounded-xl text-white font-semibold transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">shopping_cart_checkout</span>
+                        Tiến hành đặt hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
